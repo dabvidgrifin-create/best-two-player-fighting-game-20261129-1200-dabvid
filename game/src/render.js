@@ -15,10 +15,12 @@ export function drawStage(ctx, t, shakeX, shakeY) {
   const sky = ctx.createLinearGradient(0, 0, 0, VIEW_H);
   sky.addColorStop(0, '#1a2340'); sky.addColorStop(0.55, '#3a2b4d'); sky.addColorStop(1, '#0b0e1a');
   ctx.fillStyle = sky; ctx.fillRect(-20, -20, VIEW_W + 40, VIEW_H + 40);
-  // Moon, high up (y 145) so the menu / K.O. / win banner bands
-  // (y 180 and below) never grey it out or slice it in half.
-  ctx.fillStyle = '#f4f1de'; ctx.beginPath(); ctx.arc(1090, 145, 34, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#d8d2b8'; ctx.beginPath(); ctx.arc(1078, 136, 7, 0, Math.PI * 2); ctx.arc(1102, 157, 5, 0, Math.PI * 2); ctx.fill();
+  // Moon, high in the clear sky at (960, 40): above the P2 health bar
+  // (y 84) and clear of the P2 name/subtitle (x 1095+) and the meter
+  // track/label (y 116-142), so the grey meter text never crosses the
+  // cream disc. Also clear of the banner bands (y 180 and below).
+  ctx.fillStyle = '#f4f1de'; ctx.beginPath(); ctx.arc(960, 40, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#d8d2b8'; ctx.beginPath(); ctx.arc(948, 31, 7, 0, Math.PI * 2); ctx.arc(972, 52, 5, 0, Math.PI * 2); ctx.fill();
   // Distant frozen mountains.
   ctx.fillStyle = '#232c4a';
   ctx.beginPath(); ctx.moveTo(0, 470); ctx.lineTo(180, 300); ctx.lineTo(360, 470); ctx.lineTo(560, 320);
