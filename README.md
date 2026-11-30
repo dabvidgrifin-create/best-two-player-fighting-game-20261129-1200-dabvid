@@ -68,7 +68,7 @@ Simultaneous jabs trade (both fighters lose HP), sudden death at 100/100
 ends on the next clean hit, back-step moves the fighter, P pauses with the
 timer frozen, air jab lands for reduced damage, K.O. body stays blue.
 `main.ts` run twice into temp copies: byte-identical output, dossier
-359 855 bytes, sha256 `a339f206…`. Screenshots were retaken from the
+311 067 bytes, sha256 `709e02a3…`. Screenshots were retaken from the
 same build after the fixes.
 
 ## License

@@ -3,7 +3,7 @@
 // dossier.json with buildDossier from vendor/makefun-game.ts.
 // Node 22+ standard library only; no network, no dependencies.
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output.
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-game.ts";
@@ -29,12 +29,36 @@ const caps = {
   game_path_max_bytes: 1000,
 };
 
-rmSync(outputDir, { recursive: true, force: true });
+mkdirSync(outputDir, { recursive: true });
+for (const entry of readdirSync(outputDir)) {
+  rmSync(join(outputDir, entry), { recursive: true, force: true });
+}
 mkdirSync(join(outputDir, "game"), { recursive: true });
 mkdirSync(join(outputDir, "screenshots"), { recursive: true });
 
 cpSync(join(repoRoot, "game"), join(outputDir, "game"), { recursive: true });
 cpSync(join(repoRoot, "screenshots"), join(outputDir, "screenshots"), { recursive: true });
+
+// cpSync preserves source modes (0444/0555), so a second run could not
+// delete its own output (EACCES). Make only the copies in outputDir
+// writable again (dirs 0755, files 0644); sources in the repo are untouched.
+function makeWritable(dir: string): void {
+  for (const entry of readdirSync(dir)) {
+    const p = join(dir, entry);
+    const st = lstatSync(p);
+    if (st.isSymbolicLink()) continue;
+    if (st.isDirectory()) {
+      chmodSync(p, 0o755);
+      makeWritable(p);
+    } else {
+      chmodSync(p, 0o644);
+    }
+  }
+}
+chmodSync(join(outputDir, "game"), 0o755);
+chmodSync(join(outputDir, "screenshots"), 0o755);
+makeWritable(join(outputDir, "game"));
+makeWritable(join(outputDir, "screenshots"));
 
 const dossier = buildDossier(repoRoot, caps);
 writeFileSync(join(outputDir, "dossier.json"), dossier);
